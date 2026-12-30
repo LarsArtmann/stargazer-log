@@ -42,6 +42,17 @@ First working release: the fleet-wide star dashboard.
   signoz on the dev host), and LAN access is a host-firewall question
   (nixos-fw allowlist) — README quick start and AGENTS gotchas carry the
   recipes.
+### Fixed
+
+- The `-tags events` build compiles again: the `presetOption` →
+  `serviceOption` rename had missed `events_test.go`, which only that
+  build compiles (the plain suite never saw it).
+- The codebase passes its own golangci config: 33 findings fixed
+  (static sentinels over dynamic errors, filled struct literals, the
+  append idiom, camelCase JSON keys on the unreleased wire, wrapped
+  census/errgroup errors); CI's golangci pin moved to the fleet's
+  v2.16.0.
+
 - `scripts/probe.sh` clean against the flake-built binary: the endpoint
   matrix, brand routes, drain phases, bind-failure classification, and the
   in-flight drain wait all pass (`nix flake check` all-green besides).
