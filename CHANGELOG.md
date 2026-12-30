@@ -44,6 +44,13 @@ First working release: the fleet-wide star dashboard.
   recipes.
 ### Fixed
 
+- CI is green end to end on
+  [github.com/LarsArtmann/stargazer-log](https://github.com/LarsArtmann/stargazer-log)
+  (build/vet/test, the events-tagged build, lint at the fleet's
+  golangci v2.16.0, the templ regen drift check, the OCI image build):
+  the first three runs were red over a stale lint pin, 33 real findings,
+  the missed events_test.go rename, and generated files from the wrong
+  templ binary — all fixed.
 - The `-tags events` build compiles again: the `presetOption` →
   `serviceOption` rename had missed `events_test.go`, which only that
   build compiles (the plain suite never saw it).
