@@ -27,14 +27,19 @@ the first deliberate breach to decide.
 ## Backlog (harvested from the 2026-12-30 00:33 status report, items 1–50)
 
 Raw ideas in rough impact order; the actionable head also lives in
-TODO_LIST.md (T-6…T-13). Refined items graduate to TODO_LIST.
+TODO_LIST.md. Refined items graduate to TODO_LIST. Items are numbered as
+harvested and never renumbered — the status reports cite them by number.
 
-1. Push the repo and set description/topics (T-1).
+1. ~~Push the repo and set description/topics (T-1).~~ done 2026-12-30:
+   published as [LarsArtmann/stargazer-log](https://github.com/LarsArtmann/stargazer-log)
+   (CHANGELOG 0.1.0).
 2. Make the buildflow dev gate reliably green on the loaded host
    (`--max-concurrency 2` default or a quiet-window ritual), then record
    one clean full pass.
-3. Prove GitHub Actions green on the pushed repo (the rename-proof of
-   `.github/workflows`).
+3. ~~Prove GitHub Actions green on the pushed repo (the rename-proof of
+   `.github/workflows`).~~ done 2026-12-30: CI run 52790074865 concluded
+   success after the lint-pin, findings, events-build and templ-regen fixes
+   (CHANGELOG 0.1.0, Fixed).
 4. Cut the annotated v0.1.0 tag per the release checklist.
 5. Raise the coverage floor: add a gate (75%+) and lift `views`/`api`
    (repo total 73.9% at db10740).
@@ -92,7 +97,22 @@ TODO_LIST.md (T-6…T-13). Refined items graduate to TODO_LIST.
 
 ## Backlog addendum (harvested from the 2026-12-30 15:45 status report)
 
+Of that report's §f delta, item 51 (confirm CI green on the v2.16.0 pin) is
+resolved in the report itself, and items 52–53 went to TODO_LIST (T-15,
+T-16); what remains ROADMAP-shaped is below. Numbering follows the report.
+
 54. Add the adopter rename step "create the new repo and repoint
-    origin" to the template README and this repo's AGENTS fleet notes.
+    origin" to the template README and this repo's AGENTS fleet notes
+    (the AGENTS half is done — the fleet note carries it; the template
+    README half is upstream, repo: go-service-template).
 55. Consider a pre-push guard that refuses pushes to the archetype
     remote from a renamed adopter.
+
+## Backlog addendum 2 (harvested from the 2026-12-30 17:40 status report)
+
+- Add golangci-lint, a `-tags events` build, and a templ regen drift
+  check to the dev-mode gate, so local catches what CI catches (T-17).
+- Audit the generator inventory (templ, govalid, sqlc) for
+  global-binary vs go.mod-pin drift (T-18).
+- Confirm the dashboard renders on the Mac over LAN (T-19).
+- Triage and merge Dependabot's otel PRs on the new repo.

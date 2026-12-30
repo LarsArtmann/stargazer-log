@@ -79,6 +79,12 @@ systemd-run
   with the pin — buildflow's templ-generate step calls the global
   binary, so every templ edit it processes needs a `go tool templ
   generate` pass before commit.
+- **golangci-lint never runs in `--build-mode dev`** — the step is
+  not-applicable there, so a locally green gate says nothing about lint.
+  Findings surface only in CI, which pins the fleet binary's version
+  (`ci.yml`): keep that pin in step with the local golangci (a stale
+  v2.15.0 pin cost three red runs over 33 findings the dev gate never
+  showed, 2026-12-30).
 - **cmdguard derives the CLI root command from `Name`'s first word.** A
   multi-word `Name` ("Stargazer Log") breaks the pinned unknown-verb test
   ("Stargazer serve" instead of "stargazer-log serve"). Keep `Name` a single
@@ -116,6 +122,15 @@ systemd-run
 
 ## Fleet notes
 
+- **A renamed adopter creates its own repo and repoints `origin` before
+  any `git sync`.** This repo's first sync fast-forwarded the whole
+  adopter history onto `go-service-template`'s public master (repaired
+  2026-12-30 by an approved force-push; the checklist upstream never said
+  "create the repo, set origin"). Mechanical form, before the first sync:
+  `gh repo create LarsArtmann/<name> --public` then
+  `git remote set-url origin git@github.com:LarsArtmann/<name>.git`.
+  Re-fetch the remote tip immediately before any force-push — leases are
+  only as fresh as your expectation.
 - `scripts/adopter-smoke.sh` was removed: it only ever renames a clone of
   the archetype and refuses in a renamed adopter (template README doctrine).
 - The template's docs corpus (status reports, drafts, planning scratch) was

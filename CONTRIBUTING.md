@@ -1,13 +1,17 @@
-# Contributing to go-service-template
+# Contributing to stargazer-log
 
-This is the fleet's service archetype — PROPRIETARY (see
-[LICENSE](LICENSE)). It has no external contributor flow: changes come from
-the owner's sessions and from appkit train adopters reporting friction.
+Owner-driven repo: changes come from Lars's sessions (the auto-commit daemon
+commits alongside) and from issues. This repo is an adopter of
+[go-service-template](https://github.com/LarsArtmann/go-service-template),
+so the archetype's rename/refresh rituals live there. What follows is the
+workflow for changing THIS codebase — and one adopter lesson it cost a
+published accident to learn: a renamed adopter must create its own repo and
+repoint `origin` before any `git sync` (see the AGENTS.md fleet notes).
 
 ## The workflow
 
-1. Read [AGENTS.md](AGENTS.md) first — the version stamp, the refresh
-   ritual, and the gotchas are the contract every change must respect.
+1. Read [AGENTS.md](AGENTS.md) first — the layout, commands, and gotchas
+   are the contract every change must respect.
 2. Make the change.
 3. Run the gate:
 
@@ -15,25 +19,26 @@ the owner's sessions and from appkit train adopters reporting friction.
    buildflow --build-mode dev
    ```
 
-   It wraps build, race tests, golangci-lint, the Nix build (including the
-   OCI image), treefmt, and the docs gates. Green is the merge bar.
+   It wraps build, race tests, the Nix build (including the OCI image),
+   treefmt, and the docs gates. Green is the merge bar. Read verdicts from
+   this full run, never from a single step: on a clean tree
+   `buildflow -s <step>` scans nothing, and its `--fix` can come back from
+   the result cache without writing — force a fix with
+   `--no-result-cache-for <step>`. Note the dev-mode illusion:
+   golangci-lint is a not-applicable step in this mode, so lint findings
+   surface only in CI (which pins the fleet's golangci version) — see the
+   AGENTS gotcha.
 
-   Read verdicts from this full run, never from a single step. On a clean
-   tree `buildflow -s <step>` scans nothing and reports no findings, and its
-   `--fix` can come back from the result cache without writing: force a fix
-   with `--no-result-cache-for <step>` (observed 2026-12-24 with
-   `ruff-format`, which left `scripts/logo.py` unformatted until forced).
-   ruff, mypy, bandit and govulncheck run in the full pipeline only.
+4. Watch CI on the push: build/vet/test (plain and `-tags events`),
+   golangci-lint at the fleet pin, the templ regen drift check, and the OCI
+   image build. CI is where the lint bar actually lives.
 
-## Template changes
+## The smoke rituals
 
-A change that touches the scaffold (preset pins, CLI wiring, flake posture)
-must re-run the dogfood probe: fresh clone of the commit, full rename flow
-per the README, build, boot, `/healthz` + `/api/status` + `/version` probe,
-SIGTERM graceful drain. The stamp block in AGENTS.md records the last
-verified posture — preset/core-touching trains bump it.
-
-The probe is a script now; run it instead of hand-walking the matrix:
+Three repeatable proofs, one per deploy path; run the one your change
+touches, all three after a template train is pulled forward. A `/version`
+stamp mismatch fails the probe — that is the point: a binary whose stamp
+does not name the commit under test is not evidence.
 
 ```bash
 go build -o stargazer-log ./cmd/stargazer-log
@@ -41,36 +46,14 @@ scripts/probe.sh ./stargazer-log                    # endpoint matrix + drain + 
 PROBE_EXPECT_VERSION="{\"version\":\"$(git rev-parse HEAD)\"}" \
   nix build . && scripts/probe.sh result/bin/stargazer-log   # flake binary: exact stamp
 scripts/probe.sh --edge result/bin/stargazer-log    # just bind-failure + drain-under-load
-```
-
-A `/version` stamp mismatch fails the probe - that is the point: a binary
-whose stamp does not name the commit under test is not evidence.
-
-The rename flow is a script too. `scripts/adopter-smoke.sh` clones the
-commit into a throwaway directory, walks the README's "Start" section
-(module path, names, package name, command name, brand, tidy, format,
-build), runs its three proof `grep` calls, both test suites and
-`nix flake check`, then boots the flake-built binary for `scripts/probe.sh`
-and reads the brand from the wire. `--keep-command` plays the adopter who
-renames the package but keeps the generic `app` binary; `--image` adds
-`scripts/image-smoke.sh` on the clone's OCI layout (podman or docker on
-PATH). It takes about three minutes on the host toolchain and leaves the
-clone in its work directory after a failure.
-
-## The three smoke rituals
-
-The dogfood probe is one of three repeatable proofs; each owns one deploy
-path. Run the one your change touches, all three after a preset train.
-
-```bash
-scripts/image-smoke.sh                       # OCI image: build, boot under podman/docker, endpoint matrix, SIGTERM drain
+scripts/image-smoke.sh                              # OCI image: build, boot, endpoint matrix, drain
 nix build .#checks.$(nix eval --raw --impure --expr 'builtins.currentSystem').image-smoke-archive
-bash scripts/image-smoke.sh result/layout    # daemonless form: boot the OCI layout
-scripts/systemd-smoke.sh                    # systemd: transient unit, READY, watchdog, STOPPING, drain (uses systemd-run)
-bash scripts/docs-command-smoke.sh          # every command the living docs name is classified or runs clean
-bash scripts/docs-command-smoke.sh --self-test
-python3 scripts/audit-series.py                 # the 21 library audit reports: count, headers, scores, dashboard, verify lint
-python3 scripts/ci-nix-out-links.py --self-test   # CI out-link guard: the 2026-12-04 regression fails, the real workflows pass
+bash scripts/image-smoke.sh result/layout           # daemonless form: boot the OCI layout
+scripts/systemd-smoke.sh                            # systemd: transient unit, READY, watchdog, STOPPING, drain
+bash scripts/docs-command-smoke.sh                  # every classified command is documented or runs clean
+bash scripts/docs-command-smoke.sh --self-test      # sandbox-safe half: inventory + FEATURES row count
+python3 scripts/audit-series.py                     # the 21 library audit reports: count, headers, scores, dashboard
+python3 scripts/ci-nix-out-links.py --self-test     # CI out-link guard: the regression fails, the real workflows pass
 ```
 
 The docs-command smoke is also a flake check, so a command added to a living
@@ -114,7 +97,7 @@ unit at once anyway: the daemon also scans worktree directories under
 dirty (observed 2026-12-15).
 
 ```bash
-git worktree add ../go-service-template-<task> -b wt/<task> master
+git worktree add ../stargazer-log-<task> -b wt/<task> master
 # ... edit, buildflow --build-mode dev, docs-gates run ., git commit ...
 git rebase master                            # inside the worktree
 git merge --ff-only wt/<task>                # in the main checkout
@@ -123,12 +106,15 @@ git merge --ff-only wt/<task>                # in the main checkout
 ## Publishing the image
 
 Publishing is explicit: push a `v*` tag, or run
-`gh workflow run image-push.yml`. The workflow pushes to
-`ghcr.io/larsartmann/app` under the content-hash tag and the 12-character
-commit sha, using the built-in `GITHUB_TOKEN`. To verify a publish, pull the
-sha tag back and boot it:
+`gh workflow run image-push.yml`. Both paths run the flake's own push app
+(`nix run .#stargazer-log-image-push`), so CI owns the credentials instead of
+the developer machine: the built-in `GITHUB_TOKEN` carries `packages: write`,
+and no secret is configured. The image lands on
+`ghcr.io/larsartmann/stargazer-log` under the content-hash tag and the
+12-character commit sha. To verify a publish, pull the sha tag back and
+boot it:
 
 ```bash
-skopeo copy docker://ghcr.io/larsartmann/app:<12-char-sha> oci:/tmp/pulled-layout
+skopeo copy docker://ghcr.io/larsartmann/stargazer-log:<12-char-sha> oci:/tmp/pulled-layout
 bash scripts/image-smoke.sh /tmp/pulled/layout <full-sha>
 ```

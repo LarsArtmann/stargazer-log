@@ -44,10 +44,10 @@ GitHub data: 106 public repositories, 129 star events swept and rendered)
 
 ## Inherited from the scaffold
 
-| Feature                   | Status           | Evidence                                                                                                        |
-| ------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------- |
-| Preset spine              | FULLY_FUNCTIONAL | `/healthz`, `/readyz`, `/version`, pretty 404s, graceful drain — probed on the template                         |
-| Brand kit + nix packaging | FULLY_FUNCTIONAL | `nix flake check` all-green; `scripts/probe.sh` clean on the flake-built binary (endpoint matrix, drain phases) |
+| Feature                   | Status           | Evidence                                                                                                                            |
+| ------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Preset spine              | FULLY_FUNCTIONAL | `/healthz`, `/readyz`, `/version`, pretty 404s, graceful drain — probe 13/13 on this repo's flake-built binary (`scripts/probe.sh`) |
+| Brand kit + nix packaging | FULLY_FUNCTIONAL | `nix flake check` all-green; `scripts/probe.sh` clean on the flake-built binary (endpoint matrix, drain phases)                     |
 
 ## PLANNED
 

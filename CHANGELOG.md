@@ -42,6 +42,7 @@ First working release: the fleet-wide star dashboard.
   signoz on the dev host), and LAN access is a host-firewall question
   (nixos-fw allowlist) — README quick start and AGENTS gotchas carry the
   recipes.
+
 ### Fixed
 
 - CI is green end to end on
@@ -63,3 +64,13 @@ First working release: the fleet-wide star dashboard.
 - `scripts/probe.sh` clean against the flake-built binary: the endpoint
   matrix, brand routes, drain phases, bind-failure classification, and the
   in-flight drain wait all pass (`nix flake check` all-green besides).
+- The living docs re-verified against the code (docs-health audit,
+  2026-12-30): the deploy sections stripped by the README rewrite are
+  re-homed — README "Deploy" (OCI image boot, the GHCR push app, the
+  systemd user install) and a rewritten CONTRIBUTING, which still carried
+  the archetype's title, image name, and removed scripts; SECURITY.md's
+  advisory URL and secret-scanner claim fixed (CI runs gitleaks); the
+  template-era CI comment updated; stale cells corrected (FEATURES
+  preset-spine probe evidence, ROADMAP done backlog rows, TODO_LIST
+  cross-repo tag); AGENTS gained the origin-repoint lesson and the
+  dev-mode lint-illusion gotcha.
