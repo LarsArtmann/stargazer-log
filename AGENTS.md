@@ -73,6 +73,12 @@ systemd-run
   port to `networking.firewall.allowedTCPPorts` in the host's nix config.
   Also: Ctrl+C waits out the preset's 5 s drain delay by design — the
   extra ^C presses do nothing but queue.
+- **Generated `views/*_templ.go` must come from `go tool templ` (the
+  go.mod pin), never the global `templ` binary.** The two produce
+  different import groupings, and CI's regen drift check regenerates
+  with the pin — buildflow's templ-generate step calls the global
+  binary, so every templ edit it processes needs a `go tool templ
+  generate` pass before commit.
 - **cmdguard derives the CLI root command from `Name`'s first word.** A
   multi-word `Name` ("Stargazer Log") breaks the pinned unknown-verb test
   ("Stargazer serve" instead of "stargazer-log serve"). Keep `Name` a single
