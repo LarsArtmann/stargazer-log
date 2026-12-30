@@ -191,3 +191,10 @@ filled literals, the append idiom, camelCase JSON keys — unreleased wire,
 no consumers — reasoned nolint where the rule fights templ's render-time
 context), `go test -tags events` compiles and passes, and the watch on
 CI run 52787830292 (`fee16cc`) decides T-14.
+
+**Correction 2 (2026-12-30 16:2x):** CI failed a third time on the
+**templ regen drift check** — the committed generated files came from the
+global templ v0.3.1123 binary while CI regenerates with the go.mod pin
+(v0.3.1118) and their import grouping differs. Regenerated with the pin
+(`999f58a`); the generator-version footgun is recorded in AGENTS gotchas.
+CI run on `999f58a` is the decider for T-14.
