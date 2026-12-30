@@ -131,4 +131,4 @@ systemctl --user enable --now stargazer-log.service      # the deploy step
 
 ## License
 
-MIT
+[MIT](LICENSE)

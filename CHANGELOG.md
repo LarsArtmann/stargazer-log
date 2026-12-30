@@ -74,3 +74,7 @@ First working release: the fleet-wide star dashboard.
   preset-spine probe evidence, ROADMAP done backlog rows, TODO_LIST
   cross-repo tag); AGENTS gained the origin-repoint lesson and the
   dev-mode lint-illusion gotcha.
+- The license is MIT everywhere: the LICENSE file was still the
+  archetype's proprietary text while the README claimed MIT (owner ruled
+  MIT, 2026-12-30) — LICENSE replaced with the MIT text, README links it,
+  CONTRIBUTING/SECURITY carry no proprietary claim.
