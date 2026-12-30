@@ -65,14 +65,14 @@ type starJSON struct {
 
 // toStarsResponse maps the census onto its wire shape.
 func toStarsResponse(snap *stars.Snapshot) *starsResponse {
-	repos := make([]repoJSON, len(snap.Repos))
-	for i, repo := range snap.Repos {
-		repos[i] = repoJSON{
+	repos := make([]repoJSON, 0, len(snap.Repos))
+	for _, repo := range snap.Repos {
+		repos = append(repos, repoJSON{
 			Name:     string(repo.Name),
 			URL:      repo.URL,
 			Stars:    repo.Stars,
 			Archived: repo.Archived,
-		}
+		})
 	}
 
 	events := make([]starJSON, len(snap.Stars))
