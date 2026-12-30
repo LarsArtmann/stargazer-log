@@ -198,3 +198,6 @@ global templ v0.3.1123 binary while CI regenerates with the go.mod pin
 (v0.3.1118) and their import grouping differs. Regenerated with the pin
 (`999f58a`); the generator-version footgun is recorded in AGENTS gotchas.
 CI run on `999f58a` is the decider for T-14.
+
+**Verdict (2026-12-30 16:4x):** CI run 52790074865 on `999f58a` concluded
+**success** — T-7 and T-14 are done; the repo's CI is green end to end.
