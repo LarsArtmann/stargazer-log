@@ -23,10 +23,10 @@ repo's master as a fast-forward.
 ## Fix
 
 - [ ] README "Start": add the mechanical step before any sync —
-  `gh repo create <name> --public` (or private), then
-  `git remote set-url origin git@github.com:<owner>/<name>.git`.
+      `gh repo create <name> --public` (or private), then
+      `git remote set-url origin git@github.com:<owner>/<name>.git`.
 - [ ] Durable guard worth considering: a pre-push check that refuses a
-  push when `origin` still names the archetype repo in a renamed adopter.
+      push when `origin` still names the archetype repo in a renamed adopter.
 
 ## To verify
 

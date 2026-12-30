@@ -25,12 +25,12 @@ check, which the dev mode also skips and CI catches.
 ## Fix
 
 - [ ] Correct the sentence: name what dev mode actually runs, and state
-  that golangci-lint, the `-tags events` build, and the templ regen drift
-  check are CI legs.
+      that golangci-lint, the `-tags events` build, and the templ regen drift
+      check are CI legs.
 - [ ] Or make the claim true by running them in dev mode too — that is the
-  stargazer-log TODO T-17-shaped fix and costs local time on every gate
-  run, so it is the owner's call which side wins; the doc must match
-  whichever it is.
+      stargazer-log TODO T-17-shaped fix and costs local time on every gate
+      run, so it is the owner's call which side wins; the doc must match
+      whichever it is.
 
 ## To verify
 

@@ -28,10 +28,10 @@ flow just told the adopter to remove.
 ## Fix
 
 - [ ] Add a rename step (or extend the docs step): rewrite CONTRIBUTING.md
-  identity + image repo and the SECURITY.md advisory URL to the adopter
-  repo.
+      identity + image repo and the SECURITY.md advisory URL to the adopter
+      repo.
 - [ ] Make step 7's deletion complete: name the smoke classified row and
-  the doc mentions that must go with the script.
+      the doc mentions that must go with the script.
 
 ## To verify
 

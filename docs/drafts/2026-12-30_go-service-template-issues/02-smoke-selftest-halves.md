@@ -25,8 +25,8 @@ reason it still has.
 ## Fix
 
 - [ ] Run the classified rows inside `--self-test` too (the grep loop is
-  already hermetic); the full local mode keeps its extra job: actually
-  executing the RUN_SAFE list.
+      already hermetic); the full local mode keeps its extra job: actually
+      executing the RUN_SAFE list.
 
 ## To verify
 
