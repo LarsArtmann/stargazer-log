@@ -90,6 +90,45 @@ The foundation is a deliberate decision record: see
 [docs/DOMAIN_LANGUAGE.md](docs/DOMAIN_LANGUAGE.md) for the vocabulary
 (census, sweep, fleet) the code speaks.
 
+## Deploy
+
+The flake builds the OCI image straight from Nix (no Dockerfile) and ships
+`Type=notify` systemd units for both managers.
+
+**OCI image** — build, boot, and probe it:
+
+```bash
+nix build .#stargazer-log-image                       # the image, content-hash tagged
+nix build .#checks.x86_64-linux.image-smoke-archive   # OCI layout at result/layout (<system> = yours)
+scripts/image-smoke.sh result/layout                  # boot + endpoint matrix + SIGTERM drain (docker or podman)
+skopeo copy oci:result/layout docker-archive:/tmp/stargazer-log.tar:stargazer-log:latest
+docker load -i /tmp/stargazer-log.tar
+docker run --rm -p 8080:8080 stargazer-log:latest     # manual boot once loaded
+```
+
+Publishing is explicit: `nix run .#stargazer-log-image-push` — the same app
+the [`image-push.yml`](.github/workflows/image-push.yml) workflow runs on a
+`v*` tag or `gh workflow run image-push.yml`. The image lands on
+`ghcr.io/larsartmann/stargazer-log` under the content-hash tag and the
+12-character commit sha, authenticated by the built-in `GITHUB_TOKEN` (no
+secret to configure). The container's `ExposedPorts` is fixed at `8080/tcp`;
+keep `:8080` inside containers or update `container.exposedPorts` in
+`flake.nix` alongside any `APP_ADDR` change.
+
+**systemd user unit** (no root; the system unit's `DynamicUser=` is refused
+under a user manager, which is why the user variant exists):
+
+```bash
+mkdir -p ~/.local/bin && nix build .#stargazer-log && cp result/bin/stargazer-log ~/.local/bin/stargazer-log
+cp systemd/app-user.service ~/.config/systemd/user/stargazer-log.service
+systemd-analyze --user verify systemd/app-user.service   # green once the binary sits at %h/.local/bin/stargazer-log
+systemctl --user daemon-reload
+systemctl --user enable --now stargazer-log.service      # the deploy step
+```
+
+`nix flake check` verifies both units on every run (`systemd-unit-verify`,
+`ExecStart` pointed at the flake-built binary).
+
 ## License
 
 MIT
