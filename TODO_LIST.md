@@ -19,3 +19,5 @@
 | T-17 | Add golangci-lint, a `-tags events` build, and a templ regen drift check to the dev-mode gate                                       | open   |
 | T-18 | Audit generator inventory (templ, govalid, sqlc) for global-binary vs go.mod-pin drift                                              | open   |
 | T-19 | Confirm the dashboard renders on the Mac over LAN (user-side check)                                                                 | open   |
+| T-21 | Push today's doc fixes and watch CI (the image-push.yml comment edit triggers a run)                                                | open   |
+| T-22 | Run the stack-selection stack-drift-check script over STACK.md to prove its enforcement leg                                         | open   |
