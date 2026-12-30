@@ -31,6 +31,11 @@ go run ./cmd/stargazer-log serve
 # the listen address is APP_ADDR (there is no PORT key):
 APP_ADDR=127.0.0.1:6666 go run ./cmd/stargazer-log serve
 # → http://127.0.0.1:6666
+
+# to view from another device on the LAN, bind a routable address
+# (0.0.0.0 or the host's LAN IP) and open the port in the host firewall:
+APP_ADDR=0.0.0.0:6666 go run ./cmd/stargazer-log serve
+# → http://<host-lan-ip>:6666
 ```
 
 The first page render sweeps GitHub (about a hundred requests for a
