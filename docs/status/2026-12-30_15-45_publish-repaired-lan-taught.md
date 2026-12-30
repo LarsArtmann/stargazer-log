@@ -145,8 +145,8 @@ Items 1–50 of the 00:33 report remain routed (TODO_LIST T-4…T-13,
 ROADMAP backlog). This report's delta adds the following, routed to
 TODO_LIST (T-14…T-16) and ROADMAP:
 
-51. Confirm CI green on the v2.16.0 pin; triage any residual findings
-    (T-14).
+51. ~~Confirm CI green on the v2.16.0 pin; triage any residual findings
+    (T-14).~~ resolved: CI run 52790074865 on `999f58a` concluded success.
 52. Audit `560ab63`'s provenance and review its 8-file diff (T-15).
 53. Wire the LAN port into SystemNix `allowedTCPPorts` (T-16).
 54. Add the adopter rename step "create the new repo and repoint
