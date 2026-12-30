@@ -22,7 +22,9 @@ var errNoSweepData = errors.New("the sweep returned no data")
 // renderDashboard builds the page's content: a forced sweep when the
 // request asks for one (?refresh=1), then the census beside a sweep
 // failure, or the sweep-failure card when nothing was ever swept.
-func renderDashboard(r *http.Request, census StarsProvider, version string) (templ.Component, error) { //nolint:ireturn // templ components are interfaces by design
+//
+//nolint:ireturn // templ components are interfaces by design
+func renderDashboard(r *http.Request, census StarsProvider, version string) (templ.Component, error) {
 	if r.URL.Query().Has("refresh") {
 		_, _ = census.Refresh(r.Context())
 	}
