@@ -91,7 +91,11 @@ func chainDo(
 func TestChain_ServesEveryRouteThroughTheMiddlewareStack(t *testing.T) {
 	pinPresetLegs(t)
 
-	ts := serveChain(t, &Config{Addr: testkit.FreeAddr(t), LogLevel: "info"}, withCensus(&fixtureCensus{snapshot: testSnapshot(), authed: true}))
+	ts := serveChain(
+		t,
+		&Config{Addr: testkit.FreeAddr(t), LogLevel: "info"},
+		withCensus(&fixtureCensus{snapshot: testSnapshot(), authed: true}),
+	)
 
 	status := chainDo(t, ts, http.MethodGet, "/api/status", "", nil)
 	if status.Code != http.StatusOK {

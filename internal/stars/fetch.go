@@ -53,11 +53,13 @@ func NewFetcher(owner string) (*Fetcher, error) {
 		githubkit.WithAuthTokenFromEnv(),
 		githubkit.WithETagCache(nil),
 	)
+
 	authenticated := true
 	if errors.Is(err, githubkit.ErrAuthRequired) {
 		authenticated = false
 		kernel, err = githubkit.New(githubkit.WithETagCache(nil))
 	}
+
 	if err != nil {
 		return nil, fmt.Errorf("build github client: %w", err)
 	}
@@ -97,8 +99,8 @@ func (f *Fetcher) repositories(ctx context.Context) ([]Repo, error) {
 
 	listed, err := githubkit.FetchPages(ctx, pages, func(ctx context.Context, page int) ([]*gh.Repository, error) {
 		repos, _, err := f.kernel.Repositories.ListByUser(ctx, f.owner, &gh.RepositoryListByUserOptions{
-			Type:        "public",
-			ListOptions: gh.ListOptions{Page: page, PerPage: reposPerPage},
+			Type: "public",
+			Page: page, PerPage: reposPerPage,
 		})
 		if err != nil {
 			return nil, fmt.Errorf("page %d: %w", page, err)
@@ -152,6 +154,7 @@ func (f *Fetcher) events(ctx context.Context, repos []Repo) ([]Star, error) {
 			}
 
 			mu.Lock()
+
 			events = append(events, collected...)
 			mu.Unlock()
 

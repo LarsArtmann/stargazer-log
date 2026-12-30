@@ -12,7 +12,15 @@ import (
 // configEnvKeys is every env key app.Config declares, in the sorted order
 // config.Keys returns them. Each test starts by unsetting all of them, so an
 // exported variable cannot change what Load returns.
-var configEnvKeys = []string{"APP_ADDR", "APP_GITHUB_OWNER", "APP_LOG_FORMAT", "APP_LOG_LEVEL", "APP_METRICS_PASS", "APP_METRICS_USER", "APP_STARS_TTL"}
+var configEnvKeys = []string{
+	"APP_ADDR",
+	"APP_GITHUB_OWNER",
+	"APP_LOG_FORMAT",
+	"APP_LOG_LEVEL",
+	"APP_METRICS_PASS",
+	"APP_METRICS_USER",
+	"APP_STARS_TTL",
+}
 
 func TestLoad_DefaultsWithoutEnv(t *testing.T) {
 	unsetEnv(t, configEnvKeys...)
@@ -39,19 +47,37 @@ func TestLoad_EnvOverridesDefault(t *testing.T) {
 			name:  "APP_ADDR",
 			key:   "APP_ADDR",
 			value: "127.0.0.1:19090",
-			want:  app.Config{Addr: "127.0.0.1:19090", LogLevel: "info", LogFormat: "auto", GitHubOwner: "LarsArtmann", StarsTTL: "10m"},
+			want: app.Config{
+				Addr:        "127.0.0.1:19090",
+				LogLevel:    "info",
+				LogFormat:   "auto",
+				GitHubOwner: "LarsArtmann",
+				StarsTTL:    "10m",
+			},
 		},
 		{
 			name:  "APP_LOG_LEVEL",
 			key:   "APP_LOG_LEVEL",
 			value: "debug",
-			want:  app.Config{Addr: ":8080", LogLevel: "debug", LogFormat: "auto", GitHubOwner: "LarsArtmann", StarsTTL: "10m"},
+			want: app.Config{
+				Addr:        ":8080",
+				LogLevel:    "debug",
+				LogFormat:   "auto",
+				GitHubOwner: "LarsArtmann",
+				StarsTTL:    "10m",
+			},
 		},
 		{
 			name:  "APP_LOG_FORMAT",
 			key:   "APP_LOG_FORMAT",
 			value: "json",
-			want:  app.Config{Addr: ":8080", LogLevel: "info", LogFormat: "json", GitHubOwner: "LarsArtmann", StarsTTL: "10m"},
+			want: app.Config{
+				Addr:        ":8080",
+				LogLevel:    "info",
+				LogFormat:   "json",
+				GitHubOwner: "LarsArtmann",
+				StarsTTL:    "10m",
+			},
 		},
 		{
 			name:  "APP_METRICS_USER",

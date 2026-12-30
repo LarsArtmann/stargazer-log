@@ -186,6 +186,7 @@ func newService(cfg *Config, opts ...serviceOption) (*appkit.Service, error) {
 	}
 
 	overrides := serviceOverrides{}
+
 	for _, opt := range opts {
 		if opt != nil {
 			opt(&presetCfg, &overrides)

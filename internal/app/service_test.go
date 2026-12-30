@@ -103,7 +103,10 @@ func TestNewService_ReportsOneStampOnEverySurface(t *testing.T) {
 			pinPresetLegs(t)
 			setStamps(t, tt.stamped, tt.toolchain)
 
-			svc, err := newService(&Config{Addr: ":8080", LogLevel: "info"}, withCensus(&fixtureCensus{snapshot: testSnapshot(), authed: true}))
+			svc, err := newService(
+				&Config{Addr: ":8080", LogLevel: "info"},
+				withCensus(&fixtureCensus{snapshot: testSnapshot(), authed: true}),
+			)
 			if err != nil {
 				t.Fatalf("newService() error = %v", err)
 			}
@@ -224,9 +227,12 @@ func TestNewService_OptionReachesThePresetConfig(t *testing.T) {
 		)
 	}
 
-	bare, err := newService(&Config{Addr: unbindableAddr, LogLevel: "info"}, func(preset *appkitpreset.Config, _ *serviceOverrides) {
-		preset.Metrics = &appkit.MetricsConfig{AllowUnauthenticated: true}
-	})
+	bare, err := newService(
+		&Config{Addr: unbindableAddr, LogLevel: "info"},
+		func(preset *appkitpreset.Config, _ *serviceOverrides) {
+			preset.Metrics = &appkit.MetricsConfig{AllowUnauthenticated: true}
+		},
+	)
 	if err != nil {
 		t.Fatalf("newService(with an option) error = %v", err)
 	}

@@ -15,7 +15,10 @@ func TestRegister_RecordsEachRouteWithItsSummary(t *testing.T) {
 	t.Parallel()
 
 	registrar := routingtest.New()
-	if err := api.Register(registrar, api.Deps{Version: testVersion, Stars: &fixtureCensus{snapshot: testSnapshot()}}); err != nil {
+	if err := api.Register(
+		registrar,
+		api.Deps{Version: testVersion, Stars: &fixtureCensus{snapshot: testSnapshot()}},
+	); err != nil {
 		t.Fatalf("api.Register() error = %v", err)
 	}
 

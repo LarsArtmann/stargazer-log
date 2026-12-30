@@ -5,6 +5,7 @@
 package stars
 
 import (
+	"slices"
 	"sort"
 	"time"
 )
@@ -66,16 +67,18 @@ func (s *Snapshot) StarCount() int {
 // sorted by name.
 func (s *Snapshot) Stargazers() []Login {
 	seen := make(map[Login]struct{}, len(s.Stars))
+
 	unique := make([]Login, 0, len(s.Stars))
 	for _, star := range s.Stars {
 		if _, ok := seen[star.Login]; ok {
 			continue
 		}
+
 		seen[star.Login] = struct{}{}
 		unique = append(unique, star.Login)
 	}
 
-	sort.Slice(unique, func(i, j int) bool { return unique[i] < unique[j] })
+	slices.Sort(unique)
 
 	return unique
 }
@@ -133,6 +136,7 @@ func (s *Snapshot) Summaries() []RepoSummary {
 		}
 
 		summary.Count++
+
 		summary.Stargazers = append(summary.Stargazers, star.Login)
 		if star.At.After(summary.Latest) {
 			summary.Latest = star.At
@@ -141,9 +145,7 @@ func (s *Snapshot) Summaries() []RepoSummary {
 
 	summaries := make([]RepoSummary, 0, len(byRepo))
 	for _, summary := range byRepo {
-		sort.Slice(summary.Stargazers, func(i, j int) bool {
-			return summary.Stargazers[i] < summary.Stargazers[j]
-		})
+		slices.Sort(summary.Stargazers)
 		summaries = append(summaries, *summary)
 	}
 

@@ -125,7 +125,10 @@ func TestRegister_SweepRouteRendersRejections(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
-			rec := serve(newServeMux(t, testVersion, &fixtureCensus{snapshot: testSnapshot()}), sweepRequest(t, tt.body))
+			rec := serve(
+				newServeMux(t, testVersion, &fixtureCensus{snapshot: testSnapshot()}),
+				sweepRequest(t, tt.body),
+			)
 
 			if rec.Code != http.StatusBadRequest {
 				t.Fatalf("status = %d, want 400; body: %s", rec.Code, rec.Body.String())
