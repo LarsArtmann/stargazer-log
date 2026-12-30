@@ -174,3 +174,20 @@ are unchanged.)
 59. **Tag v0.1.0 now?** The public repo has no tags; the release
     checklist wants a quiet machine window and the owner does the push.
     Cut it now, or after CI green and T-14?
+
+---
+
+**Correction (2026-12-30 16:0x):** item 6's claim is too optimistic — the
+golangci version pin was necessary but not sufficient. CI also surfaced
+(b1) the events-tagged build failing to compile: the `presetOption` →
+`serviceOption` rename missed `events_test.go` (invisible locally — the
+plain suite never compiles that file); and (b2) 33 real findings under
+the repo's own golangci config (contextcheck ×3, err113 ×2, exhaustruct
+×10, makezero ×4, tagliatelle ×6, varnamelen ×3, wrapcheck ×4,
+nonamedreturns ×1) — none of which the dev gate ever surfaced, because
+golangci-lint is a not-applicable step in `--build-mode dev` (a gate
+illusion; see e/21). All 33 are fixed as of `fee16cc` (static sentinels,
+filled literals, the append idiom, camelCase JSON keys — unreleased wire,
+no consumers — reasoned nolint where the rule fights templ's render-time
+context), `go test -tags events` compiles and passes, and the watch on
+CI run 52787830292 (`fee16cc`) decides T-14.
