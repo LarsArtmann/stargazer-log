@@ -64,6 +64,15 @@ systemd-run
   struct), so `PORT=6666` is silently ignored and appkit's default
   `:8080` binds. On the dev host `:8080` is permanently held by the
   signoz service — run `APP_ADDR=127.0.0.1:6666 ... serve` instead.
+- **LAN access is a firewall question, not an app question.** Binding
+  `0.0.0.0` or the LAN IP is enough for the server, but the dev host's
+  nixos-fw allowlist (22/53/80/443/853/51820) rejects every other inbound
+  port, so a LAN client gets connection-refused while local curls return
+  200. Runtime open: `sudo iptables -I nixos-fw 5 -p tcp --dport 6666 -j
+  nixos-fw-accept` (lost on the next nixos switch); persistent: add the
+  port to `networking.firewall.allowedTCPPorts` in the host's nix config.
+  Also: Ctrl+C waits out the preset's 5 s drain delay by design — the
+  extra ^C presses do nothing but queue.
 - **cmdguard derives the CLI root command from `Name`'s first word.** A
   multi-word `Name` ("Stargazer Log") breaks the pinned unknown-verb test
   ("Stargazer serve" instead of "stargazer-log serve"). Keep `Name` a single
