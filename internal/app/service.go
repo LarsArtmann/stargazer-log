@@ -107,7 +107,7 @@ func Serve(ctx context.Context, cfg *Config) error {
 		return err
 	}
 
-	svc, err := newService(cfg, configure)
+	svc, err := newService(cfg, configure) //nolint:contextcheck // the httpx handlers receive each request's context at serve time
 	if err != nil {
 		_ = release(context.WithoutCancel(ctx))
 
@@ -185,7 +185,7 @@ func newService(cfg *Config, opts ...serviceOption) (*appkit.Service, error) {
 		Metrics:   metrics,
 	}
 
-	overrides := serviceOverrides{}
+	overrides := serviceOverrides{census: nil}
 
 	for _, opt := range opts {
 		if opt != nil {

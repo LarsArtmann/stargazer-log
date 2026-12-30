@@ -86,7 +86,7 @@ func (s *Snapshot) Stargazers() []Login {
 // Latest returns the newest star event of the census.
 func (s *Snapshot) Latest() (Star, bool) {
 	if len(s.Stars) == 0 {
-		return Star{}, false
+		return Star{Repo: "", Login: "", At: time.Time{}}, false
 	}
 
 	newest := s.Stars[0]
@@ -101,13 +101,13 @@ func (s *Snapshot) Latest() (Star, bool) {
 
 // Recent returns the newest n star events, newest first; a non-positive n
 // returns the whole history.
-func (s *Snapshot) Recent(n int) []Star {
+func (s *Snapshot) Recent(count int) []Star {
 	all := newestFirst(s.Stars)
-	if n <= 0 || n >= len(all) {
+	if count <= 0 || count >= len(all) {
 		return all
 	}
 
-	return all[:n]
+	return all[:count]
 }
 
 // Summaries rolls every starred repository up for the dashboard, sorted by
@@ -124,6 +124,9 @@ func (s *Snapshot) Summaries() []RepoSummary {
 				Repo:        repo.Name,
 				URL:         repo.URL,
 				GitHubCount: repo.Stars,
+				Count:       0,
+				Stargazers:  nil,
+				Latest:      time.Time{},
 			}
 		}
 	}
@@ -131,7 +134,14 @@ func (s *Snapshot) Summaries() []RepoSummary {
 	for _, star := range s.Stars {
 		summary, ok := byRepo[star.Repo]
 		if !ok {
-			summary = &RepoSummary{Repo: star.Repo}
+			summary = &RepoSummary{
+				Repo:        star.Repo,
+				URL:         "",
+				GitHubCount: 0,
+				Count:       0,
+				Stargazers:  nil,
+				Latest:      time.Time{},
+			}
 			byRepo[star.Repo] = summary
 		}
 
@@ -163,8 +173,8 @@ func (s *Snapshot) Summaries() []RepoSummary {
 // newestFirst sorts a copy of events by time, newest first, ties broken by
 // repository so a sweep renders deterministically.
 func newestFirst(events []Star) []Star {
-	sorted := make([]Star, len(events))
-	copy(sorted, events)
+	sorted := make([]Star, 0, len(events))
+	sorted = append(sorted, events...)
 
 	sort.SliceStable(sorted, func(i, j int) bool {
 		if !sorted[i].At.Equal(sorted[j].At) {

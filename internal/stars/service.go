@@ -52,6 +52,8 @@ func NewService(fetcher sweeper, ttl time.Duration) *Service {
 		ttl:     ttl,
 		now:     time.Now,
 		budget:  refreshBudget,
+		mu:      sync.Mutex{},
+		snap:    nil,
 	}
 }
 

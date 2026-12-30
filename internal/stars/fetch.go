@@ -25,6 +25,10 @@ const (
 	repoSweepWorkers = 4
 )
 
+// errMalformedRepoName names a repository whose full name is not
+// "owner/name": the sweep cannot ask GitHub for its stargazers.
+var errMalformedRepoName = errors.New("malformed full repository name")
+
 // Fetcher sweeps GitHub for one owner's public repositories and their
 // stargazers. The kernel applies the kit's rate-limit gate, retry with
 // backoff and ETag conditional caching, so a sweep re-run mostly answers
@@ -95,12 +99,15 @@ func (f *Fetcher) repositories(ctx context.Context) ([]Repo, error) {
 		MaxPages:    reposMaxPages,
 		PerPage:     reposPerPage,
 		Concurrency: repoSweepWorkers,
+		OnProgress:  nil,
 	}
 
 	listed, err := githubkit.FetchPages(ctx, pages, func(ctx context.Context, page int) ([]*gh.Repository, error) {
 		repos, _, err := f.kernel.Repositories.ListByUser(ctx, f.owner, &gh.RepositoryListByUserOptions{
-			Type: "public",
-			Page: page, PerPage: reposPerPage,
+			Type:      "public",
+			Sort:      "",
+			Direction: "",
+			Page:      page, PerPage: reposPerPage,
 		})
 		if err != nil {
 			return nil, fmt.Errorf("page %d: %w", page, err)
@@ -109,7 +116,7 @@ func (f *Fetcher) repositories(ctx context.Context) ([]Repo, error) {
 		return repos, nil
 	})
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("list repositories of %s: %w", f.owner, err)
 	}
 
 	repos := make([]Repo, 0, len(listed))
@@ -138,8 +145,8 @@ func (f *Fetcher) events(ctx context.Context, repos []Repo) ([]Star, error) {
 	group.SetLimit(repoSweepWorkers)
 
 	var (
-		mu     sync.Mutex
-		events []Star
+		eventsMu sync.Mutex
+		events   []Star
 	)
 
 	for _, repo := range repos {
@@ -153,17 +160,17 @@ func (f *Fetcher) events(ctx context.Context, repos []Repo) ([]Star, error) {
 				return err
 			}
 
-			mu.Lock()
+			eventsMu.Lock()
 
 			events = append(events, collected...)
-			mu.Unlock()
+			eventsMu.Unlock()
 
 			return nil
 		})
 	}
 
 	if err := group.Wait(); err != nil {
-		return nil, err
+		return nil, fmt.Errorf("sweep stargazers: %w", err)
 	}
 
 	return events, nil
@@ -173,13 +180,14 @@ func (f *Fetcher) events(ctx context.Context, repos []Repo) ([]Star, error) {
 func (f *Fetcher) stargazers(ctx context.Context, repo RepoName) ([]Star, error) {
 	owner, name, ok := splitRepoName(repo)
 	if !ok {
-		return nil, fmt.Errorf("split repo name %q", repo)
+		return nil, fmt.Errorf("%w: %q", errMalformedRepoName, repo)
 	}
 
 	pages := githubkit.PaginationOptions{
 		MaxPages:    starsMaxPages,
 		PerPage:     starsPerPage,
 		Concurrency: 2,
+		OnProgress:  nil,
 	}
 
 	listed, err := githubkit.FetchPages(ctx, pages, func(ctx context.Context, page int) ([]*gh.Stargazer, error) {
@@ -199,7 +207,7 @@ func (f *Fetcher) stargazers(ctx context.Context, repo RepoName) ([]Star, error)
 
 	events := make([]Star, 0, len(listed))
 	for _, stargazer := range listed {
-		at, ok := starredAt(stargazer)
+		timestamp, ok := starredAt(stargazer)
 		if !ok {
 			continue
 		}
@@ -207,7 +215,7 @@ func (f *Fetcher) stargazers(ctx context.Context, repo RepoName) ([]Star, error)
 		events = append(events, Star{
 			Repo:  repo,
 			Login: Login(stargazer.GetUser().GetLogin()),
-			At:    at,
+			At:    timestamp,
 		})
 	}
 
@@ -215,8 +223,8 @@ func (f *Fetcher) stargazers(ctx context.Context, repo RepoName) ([]Star, error)
 }
 
 // splitRepoName cuts "owner/name" into its two halves.
-func splitRepoName(repo RepoName) (owner, name string, ok bool) {
-	owner, name, ok = strings.Cut(string(repo), "/")
+func splitRepoName(repo RepoName) (string, string, bool) {
+	owner, name, ok := strings.Cut(string(repo), "/")
 
 	return owner, name, ok
 }
