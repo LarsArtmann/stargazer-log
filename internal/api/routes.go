@@ -43,10 +43,10 @@ type sweepRequest struct{}
 // tag, and an untagged domain struct is never serialized.
 type starsResponse struct {
 	Owner     string     `json:"owner"`
-	FetchedAt time.Time  `json:"fetched_at"`
-	RepoCount int        `json:"repo_count"`
+	FetchedAt time.Time  `json:"fetchedAt"`
+	RepoCount int        `json:"repoCount"`
 	Repos     []repoJSON `json:"repos"`
-	StarCount int        `json:"star_count"`
+	StarCount int        `json:"starCount"`
 	Stars     []starJSON `json:"stars"`
 }
 
@@ -75,13 +75,13 @@ func toStarsResponse(snap *stars.Snapshot) *starsResponse {
 		})
 	}
 
-	events := make([]starJSON, len(snap.Stars))
-	for i, star := range snap.Stars {
-		events[i] = starJSON{
+	events := make([]starJSON, 0, len(snap.Stars))
+	for _, star := range snap.Stars {
+		events = append(events, starJSON{
 			Repo:  string(star.Repo),
 			Login: string(star.Login),
 			At:    star.At,
-		}
+		})
 	}
 
 	return &starsResponse{
@@ -121,7 +121,7 @@ func Register(r routing.Registrar, deps Deps) error {
 		func(c *httpx.Context) (*starsResponse, error) {
 			snap, err := deps.Stars.Snapshot(c.Request.Context())
 			if err != nil {
-				return nil, err
+				return nil, fmt.Errorf("census snapshot: %w", err)
 			}
 
 			return toStarsResponse(snap), nil
@@ -137,7 +137,7 @@ func Register(r routing.Registrar, deps Deps) error {
 		func(c *httpx.Context, _ sweepRequest) (httpx.Status[*starsResponse], error) {
 			snap, err := deps.Stars.Refresh(c.Request.Context())
 			if err != nil {
-				return httpx.Status[*starsResponse]{}, err
+				return httpx.Status[*starsResponse]{}, fmt.Errorf("forced sweep: %w", err)
 			}
 
 			return httpx.WithStatus(http.StatusOK, toStarsResponse(snap)), nil

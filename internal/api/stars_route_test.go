@@ -20,9 +20,9 @@ func TestRegister_StarsRouteServesTheCensus(t *testing.T) {
 
 	var got struct {
 		Owner     string    `json:"owner"`
-		FetchedAt time.Time `json:"fetched_at"`
-		RepoCount int       `json:"repo_count"`
-		StarCount int       `json:"star_count"`
+		FetchedAt time.Time `json:"fetchedAt"`
+		RepoCount int       `json:"repoCount"`
+		StarCount int       `json:"starCount"`
 	}
 
 	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
