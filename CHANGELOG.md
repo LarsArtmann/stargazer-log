@@ -34,6 +34,14 @@ First working release: the fleet-wide star dashboard.
   was removed with the scaffold: it is the archetype repo's own history,
   and a renamed adopter starts a clean corpus (docs-gates freshness,
   cadence, and annotate all green over the clean corpus).
+- The repo is published as
+  [github.com/LarsArtmann/stargazer-log](https://github.com/LarsArtmann/stargazer-log)
+  (public, topics: go, github, stars, dashboard, http).
+- The operator contract is documented honestly: the listen address is
+  `APP_ADDR` (there is no `PORT` key; the `:8080` default collides with
+  signoz on the dev host), and LAN access is a host-firewall question
+  (nixos-fw allowlist) — README quick start and AGENTS gotchas carry the
+  recipes.
 - `scripts/probe.sh` clean against the flake-built binary: the endpoint
   matrix, brand routes, drain phases, bind-failure classification, and the
   in-flight drain wait all pass (`nix flake check` all-green besides).
