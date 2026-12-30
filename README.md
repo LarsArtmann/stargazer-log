@@ -27,6 +27,10 @@ export GITHUB_TOKEN=$(gh auth token)
 
 go run ./cmd/stargazer-log serve
 # → http://127.0.0.1:8080
+
+# the listen address is APP_ADDR (there is no PORT key):
+APP_ADDR=127.0.0.1:6666 go run ./cmd/stargazer-log serve
+# → http://127.0.0.1:6666
 ```
 
 The first page render sweeps GitHub (about a hundred requests for a
