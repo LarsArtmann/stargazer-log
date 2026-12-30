@@ -201,3 +201,4 @@ CI run on `999f58a` is the decider for T-14.
 
 **Verdict (2026-12-30 16:4x):** CI run 52790074865 on `999f58a` concluded
 **success** — T-7 and T-14 are done; the repo's CI is green end to end.
+The golangci v2.16.0 findings triage closed green: nothing residual.
