@@ -107,7 +107,7 @@ func Serve(ctx context.Context, cfg *Config) error {
 		return err
 	}
 
-	svc, err := newService(cfg, configure) //nolint:contextcheck // the httpx handlers receive each request's context at serve time
+	svc, err := newService(cfg, configure) //nolint:contextcheck // ctx flows per-request at serve time
 	if err != nil {
 		_ = release(context.WithoutCancel(ctx))
 
