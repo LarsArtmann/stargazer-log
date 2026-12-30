@@ -14,6 +14,11 @@ import (
 // full census stays on the JSON surface.
 const recentStars = 100
 
+// errNoSweepData names a snapshot-less answer whose cause is nil: the
+// provider served no data and reported nothing (a nil snapshot with a nil
+// error is the sweep's "nothing was ever swept" state).
+var errNoSweepData = errors.New("the sweep returned no data")
+
 // renderDashboard builds the page's content: a forced sweep when the
 // request asks for one (?refresh=1), then the census beside a sweep
 // failure, or the sweep-failure card when nothing was ever swept.
@@ -26,13 +31,13 @@ func renderDashboard(r *http.Request, census StarsProvider, version string) (tem
 	if snap == nil {
 		cause := err
 		if cause == nil {
-			cause = errors.New("the sweep returned no data")
+			cause = errNoSweepData
 		}
 
-		return sweepFailed(cause, version), nil
+		return sweepFailed(cause, version), nil //nolint:contextcheck // templ components receive their context at render time
 	}
 
-	return dashboard(snap, err, census.Authenticated(), version), nil
+	return dashboard(snap, err, census.Authenticated(), version), nil //nolint:contextcheck // templ components receive their context at render time
 }
 
 // sweepFix builds the sweep-failure message: what failed, and the one fix
@@ -63,9 +68,9 @@ func repoURL(snap *stars.Snapshot, repo stars.RepoName) string {
 
 // loginNames renders stargazer logins for one table cell.
 func loginNames(logins []stars.Login) string {
-	names := make([]string, len(logins))
-	for i, login := range logins {
-		names[i] = string(login)
+	names := make([]string, 0, len(logins))
+	for _, login := range logins {
+		names = append(names, string(login))
 	}
 
 	return strings.Join(names, ", ")
