@@ -167,7 +167,7 @@ delta below continues from 57.
 68. Badge archived repositories in the rollup (T-12, carried).
 69. ADRs for census TTL, refresh budget, newest-100 cap (T-13, carried).
 70. Triage/merge Dependabot's otel PRs (see b/12).
-71–106. The remaining ROADMAP backlog rows 10–50 carried unchanged
+    71–106. The remaining ROADMAP backlog rows 10–50 carried unchanged
     (persisted history, sparklines, SSE feed, multi-owner, release
     correlation, thank-your-stargazers view, delta highlighting,
     profile cards, search, sort, dark mode, a11y, budget meter,
