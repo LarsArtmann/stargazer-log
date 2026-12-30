@@ -34,7 +34,7 @@ func TestWireEvents_FillsTheLifecycleSeams(t *testing.T) {
 
 	var preset appkitpreset.Config //nolint:exhaustruct_v5 // the test fills only what configure touches
 
-	configure(&preset)
+	configure(&preset, nil)
 
 	if len(preset.StartHooks) != 1 {
 		t.Errorf("StartHooks = %d hooks, want the projection starter", len(preset.StartHooks))
