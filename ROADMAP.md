@@ -89,3 +89,10 @@ TODO_LIST.md (T-6…T-13). Refined items graduate to TODO_LIST.
 48. Prometheus `/metrics` decision (closed-set breach like persistence).
 49. Backup/restore story for accumulated history (with item 16).
 50. A census-digest style cross-repo star digest page.
+
+## Backlog addendum (harvested from the 2026-12-30 15:45 status report)
+
+54. Add the adopter rename step "create the new repo and repoint
+    origin" to the template README and this repo's AGENTS fleet notes.
+55. Consider a pre-push guard that refuses pushes to the archetype
+    remote from a renamed adopter.
