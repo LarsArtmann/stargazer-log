@@ -59,6 +59,11 @@ systemd-run
 
 ## Gotchas (each one bit once)
 
+- **The listen address is `APP_ADDR`, and there is no `PORT` key.** The
+  config grammar is explicit keys only (`config.Load`: env tags on the
+  struct), so `PORT=6666` is silently ignored and appkit's default
+  `:8080` binds. On the dev host `:8080` is permanently held by the
+  signoz service — run `APP_ADDR=127.0.0.1:6666 ... serve` instead.
 - **cmdguard derives the CLI root command from `Name`'s first word.** A
   multi-word `Name` ("Stargazer Log") breaks the pinned unknown-verb test
   ("Stargazer serve" instead of "stargazer-log serve"). Keep `Name` a single
