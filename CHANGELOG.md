@@ -14,7 +14,9 @@ All notable changes to this project are documented in this file.
   health checks (liveness on `/healthz`, the census on `/api/stars`) and a
   dashboard tile. Proven there by a VM test that starts the real unit under
   its sandbox: READY=1, the watchdog stamp, the token reaching the process
-  after a restart, a clean stop.
+  after a restart, a clean stop. Live on the host since 2026-12-31. The
+  census check is `knownRed` there until the token is set: it fails on
+  purpose (an anonymous sweep answers 401), so it pages nobody.
 
 ### Resolved outside this repository
 
