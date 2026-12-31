@@ -2,6 +2,26 @@
 
 All notable changes to this project are documented in this file.
 
+## [Unreleased]
+
+### Added
+
+- A system service on evo-x2 (SystemNix, `modules/nixos/services/stargazer-log.nix`):
+  `stargazer-log serve` on loopback behind the host's reverse proxy at
+  `stargazer-log.home.lan`, `Type=notify` with `WatchdogSec=30s`, a dynamic
+  user, the token as a systemd credential (`GITHUB_TOKEN` is exported by a
+  launcher in front of the binary, and a placeholder exports nothing), two
+  health checks (liveness on `/healthz`, the census on `/api/stars`) and a
+  dashboard tile. Proven there by a VM test that starts the real unit under
+  its sandbox: READY=1, the watchdog stamp, the token reaching the process
+  after a restart, a clean stop.
+
+### Resolved outside this repository
+
+- T-4 (a systemd user unit) and T-16 (a LAN firewall rule on the dev host):
+  the system service behind the host's proxy supersedes both. No port is
+  opened; the proxy is the LAN's door.
+
 ## [0.1.0] — 2026-12-29
 
 First working release: the fleet-wide star dashboard.
