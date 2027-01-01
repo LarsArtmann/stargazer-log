@@ -1,0 +1,10 @@
+@import "tailwindcss" source(none);
+@source "../views/**/*.templ";
+@source "../views/**/*.go";
+/* templ-components: the two lines ADR-0050 states. */
+@source "./templ-components-classes.txt";
+@import "./templ-components.css";
+/* appshell: this one line is what the module adds. */
+@source "./appshell-classes.txt";
+/* Class-based dark mode: the default theme toggle switches .dark on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
