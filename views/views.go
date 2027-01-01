@@ -5,6 +5,7 @@ package views
 
 import (
 	"context"
+	"net/http"
 
 	"github.com/LarsArtmann/stargazer-log/internal/brand"
 	"github.com/LarsArtmann/stargazer-log/internal/routing"
@@ -21,13 +22,17 @@ type StarsProvider interface {
 }
 
 // Mount builds the shell and registers its pages on svc, the preset's
-// Service in the composition root, after the brand files the shell's
-// document links. The page table is static code that every test run builds,
-// so a shell that does not build, or a pattern svc refuses, is a bug in this
-// package: Mount panics with that error rather than return one that only
-// such a bug could produce.
+// Service in the composition root, after the brand files and the stylesheet
+// the shell's document links. The page table is static code that every test
+// run builds, so a shell that does not build, or a pattern svc refuses, is a
+// bug in this package: Mount panics with that error rather than return one
+// that only such a bug could produce.
 func Mount(svc routing.Registrar, name, version string, census StarsProvider) {
 	brand.Mount(svc)
+
+	if err := svc.Handle("GET "+StylesheetRoute, http.HandlerFunc(stylesheet), "Stylesheet: the compiled Tailwind CSS"); err != nil {
+		panic(err)
+	}
 
 	shell, err := NewShell(name, version, census)
 	if err != nil {

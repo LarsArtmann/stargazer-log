@@ -55,13 +55,15 @@ func NewShell(name, version string, census StarsProvider) (*appshell.Shell, erro
 }
 
 // pageProps is the shell's PageProps hook: the tab icon is the service's
-// own, and the theme colors are the manifest's, the ones the mark was drawn
-// with, so the browser's chrome matches the mark in light and in dark mode.
+// own, the theme colors are the manifest's, the ones the mark was drawn
+// with, and the stylesheet is the one views.Mount serves, so the browser's
+// chrome matches the mark in light and in dark mode and the page is styled.
 func pageProps(themeColor string) func(*http.Request, layout.PageProps) layout.PageProps {
 	return func(_ *http.Request, props layout.PageProps) layout.PageProps {
 		props.Favicon = brand.FaviconRoute
 		props.ThemeColor = themeColor
 		props.DarkThemeColor = themeColor
+		props.CSSPath = StylesheetRoute
 
 		return props
 	}
