@@ -57,8 +57,10 @@ func TestMount_RegistersTheRootPageAndTheBrandFiles(t *testing.T) {
 	for _, request := range unmatched {
 		req := httptest.NewRequestWithContext(t.Context(), request.method, request.path, nil)
 		if _, pattern := mux.Handler(req); pattern != "" {
-			t.Errorf("%s %s resolves to pattern %q, want no pattern (only GET /{$}, the brand files and the stylesheet are mounted)",
-				request.method, request.path, pattern)
+			t.Errorf(
+				"%s %s resolves to pattern %q, want no pattern (only GET /{$}, brand files and /app.css)",
+				request.method, request.path, pattern,
+			)
 		}
 	}
 

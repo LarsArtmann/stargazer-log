@@ -25,12 +25,16 @@ type StarsProvider interface {
 // Service in the composition root, after the brand files and the stylesheet
 // the shell's document links. The page table is static code that every test
 // run builds, so a shell that does not build, or a pattern svc refuses, is a
-// bug in this package: Mount panics with that error rather than return one
-// that only such a bug could produce.
+// defect in this package: Mount panics with that error rather than return one
+// that only such a defect could produce.
 func Mount(svc routing.Registrar, name, version string, census StarsProvider) {
 	brand.Mount(svc)
 
-	if err := svc.Handle("GET "+StylesheetRoute, http.HandlerFunc(stylesheet), "Stylesheet: the compiled Tailwind CSS"); err != nil {
+	if err := svc.Handle(
+		"GET "+StylesheetRoute,
+		http.HandlerFunc(stylesheet),
+		"Stylesheet: the compiled Tailwind CSS",
+	); err != nil {
 		panic(err)
 	}
 
