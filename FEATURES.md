@@ -26,13 +26,13 @@ GitHub data: 106 public repositories, 129 star events swept and rendered)
 
 ## The dashboard
 
-| Feature            | Status           | Evidence                                                                                |
-| ------------------ | ---------------- | --------------------------------------------------------------------------------------- |
-| Dashboard page     | FULLY_FUNCTIONAL | `views/dashboard.templ`; live render verified (tiles, newest-100 feed, per-repo rollup) |
+| Feature             | Status           | Evidence                                                                                                               |
+| ------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Dashboard page      | FULLY_FUNCTIONAL | `views/dashboard.templ`; live render verified (tiles, newest-100 feed, per-repo rollup)                                |
 | Compiled stylesheet | FULLY_FUNCTIONAL | `GET /app.css` from `views/stylesheet.go`; `TestMount_ServesTheCompiledStylesheet`; flake `css-drift` + `tc css check` |
-| Token hint         | FULLY_FUNCTIONAL | `TestMount_UnauthenticatedCensusWarns`; the warning names what `GITHUB_TOKEN` fixes     |
-| Sweep-failure UX   | FULLY_FUNCTIONAL | `TestMount_FailedSweepRendersTheFix`; last good census rendered beside the warning      |
-| Refresh affordance | FULLY_FUNCTIONAL | `?refresh=1`; `TestMount_RefreshParamSweepsAgain`; live run re-swept on demand          |
+| Token hint          | FULLY_FUNCTIONAL | `TestMount_UnauthenticatedCensusWarns`; the warning names what `GITHUB_TOKEN` fixes                                    |
+| Sweep-failure UX    | FULLY_FUNCTIONAL | `TestMount_FailedSweepRendersTheFix`; last good census rendered beside the warning                                     |
+| Refresh affordance  | FULLY_FUNCTIONAL | `?refresh=1`; `TestMount_RefreshParamSweepsAgain`; live run re-swept on demand                                         |
 
 ## The API
 

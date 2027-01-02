@@ -54,6 +54,7 @@ bash scripts/docs-command-smoke.sh                  # every classified command i
 bash scripts/docs-command-smoke.sh --self-test      # sandbox-safe half: inventory + FEATURES row count
 python3 scripts/audit-series.py                     # the 21 library audit reports: count, headers, scores, dashboard
 python3 scripts/ci-nix-out-links.py --self-test     # CI out-link guard: the regression fails, the real workflows pass
+GOFLAGS=-mod=mod go run github.com/larsartmann/templ-components/cmd/tc css check  # stylesheet inputs + scan wiring
 ```
 
 The docs-command smoke is also a flake check, so a command added to a living
