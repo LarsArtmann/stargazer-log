@@ -233,7 +233,7 @@
                     cp "$committed" committed.css
                     tailwindcss -i css/app.css -o built.css --minify
                     cmp -s built.css committed.css || {
-                      echo "css drift: views/static/app.css is stale; rebuild with: tailwindcss -i css/app.css -o views/static/app.css --minify"
+                      echo "css drift: views/static/app.css is stale; rebuild with: nix run .#css"
                       exit 1
                     }
                     touch $out
@@ -301,6 +301,23 @@
                     '';
               })
             ];
+
+          # `nix run .#css` rebuilds the committed stylesheet with the same
+          # Tailwind package the css-drift check uses, so the bytes agree.
+          apps.css = {
+            type = "app";
+            program = lib.getExe (
+              pkgs.writeShellApplication {
+                name = "css";
+                runtimeInputs = [ pkgs.tailwindcss_4 pkgs.git ];
+                text = ''
+                  root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+                  tailwindcss -i "$root/css/app.css" -o "$root/views/static/app.css" --minify
+                '';
+              }
+            );
+            meta.description = "Rebuild views/static/app.css from css/app.css with the flake's pinned Tailwind";
+          };
 
           # `nix run .#logo` rewrites the committed brand files from the one
           # geometry definition in scripts/logo.py; `-- --check` compares.
