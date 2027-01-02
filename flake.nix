@@ -309,7 +309,10 @@
             program = lib.getExe (
               pkgs.writeShellApplication {
                 name = "css";
-                runtimeInputs = [ pkgs.tailwindcss_4 pkgs.git ];
+                runtimeInputs = [
+                  pkgs.tailwindcss_4
+                  pkgs.git
+                ];
                 text = ''
                   root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
                   tailwindcss -i "$root/css/app.css" -o "$root/views/static/app.css" --minify
