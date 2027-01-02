@@ -37,7 +37,7 @@ starred any of `APP_GITHUB_OWNER`'s public repositories, and when.
 buildflow --build-mode dev      # the gate: build, race tests, golangci-lint, nix, treefmt, docs-gates
 go test ./... -race -count=1    # the suite alone
 go tool templ generate          # after editing views/*.templ — generated files are committed
-tailwindcss -i css/app.css -o views/static/app.css --minify   # after editing views/*.templ or bumping templ-components
+nix run .#css                 # rebuild views/static/app.css (Tailwind v4) after editing views/*.templ or bumping templ-components
 GOFLAGS=-mod=mod go run github.com/larsartmann/templ-components/cmd/tc css check  # synced inputs + scan wiring gate
 GOFLAGS=-mod=mod go run github.com/larsartmann/templ-components/cmd/tc css sync   # after bumping templ-components
 nix build .#stargazer-log       # flake-built binary (vendorHash.nix is maintained; never paste hashes)
@@ -62,7 +62,7 @@ nix run .#logo
 GOFLAGS=-mod=mod go run github.com/larsartmann/templ-components/cmd/tc css check
 GOFLAGS=-mod=mod go run github.com/larsartmann/templ-components/cmd/tc doctor
 GOFLAGS=-mod=mod go run github.com/larsartmann/templ-components/cmd/tc css sync
-tailwindcss -i css/app.css -o views/static/app.css --minify
+nix run .#css
 systemd-run
 ```
 

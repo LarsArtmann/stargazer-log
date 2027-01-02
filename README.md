@@ -85,7 +85,7 @@ nix build .#stargazer-log    # the flake-built binary, brand-stamped
 scripts/probe.sh result/bin/stargazer-log   # endpoint + drain probe
 
 # stylesheet (Tailwind v4): rebuild after editing views/*.templ or bumping templ-components
-tailwindcss -i css/app.css -o views/static/app.css --minify
+nix run .#css
 GOFLAGS=-mod=mod go run github.com/larsartmann/templ-components/cmd/tc css check
 GOFLAGS=-mod=mod go run github.com/larsartmann/templ-components/cmd/tc css sync   # after a templ-components bump
 ```
