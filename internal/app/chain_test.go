@@ -139,6 +139,16 @@ func TestChain_ServesEveryRouteThroughTheMiddlewareStack(t *testing.T) {
 		t.Errorf("GET / does not render the stamp; body: %s", page.Body)
 	}
 
+	stylesheet := chainDo(t, ts, http.MethodGet, "/app.css", "", nil)
+	if stylesheet.Code != http.StatusOK || !strings.Contains(stylesheet.Header.Get("Content-Type"), "text/css") {
+		t.Errorf("GET /app.css status = %d, Content-Type = %q; want 200 text/css",
+			stylesheet.Code, stylesheet.Header.Get("Content-Type"))
+	}
+
+	if !strings.Contains(stylesheet.Body, ".min-h-48") {
+		t.Error("GET /app.css does not carry the compiled stylesheet's classes (appshell's .min-h-48)")
+	}
+
 	missing := chainDo(t, ts, http.MethodGet, "/nowhere", "", nil)
 	if missing.Code != http.StatusNotFound {
 		t.Errorf("GET /nowhere status = %d, want 404 (the errorpages spine answers)", missing.Code)
