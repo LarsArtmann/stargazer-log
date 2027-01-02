@@ -33,6 +33,15 @@ func TestMount_RegistersTheRootPageAndTheBrandFiles(t *testing.T) {
 		}
 	}
 
+	if _, pattern := mux.Handler(newRootRequest(t, views.StylesheetRoute)); pattern != "GET "+views.StylesheetRoute {
+		t.Errorf("GET %s resolves to pattern %q, want %q", views.StylesheetRoute, pattern, "GET "+views.StylesheetRoute)
+	}
+
+	if summary := registrar.Summary("GET " + views.StylesheetRoute); summary == "" {
+		t.Errorf("GET %s was registered without a summary; the endpoint listing would show it blank",
+			views.StylesheetRoute)
+	}
+
 	unmatched := []struct {
 		method string
 		path   string
@@ -48,7 +57,7 @@ func TestMount_RegistersTheRootPageAndTheBrandFiles(t *testing.T) {
 	for _, request := range unmatched {
 		req := httptest.NewRequestWithContext(t.Context(), request.method, request.path, nil)
 		if _, pattern := mux.Handler(req); pattern != "" {
-			t.Errorf("%s %s resolves to pattern %q, want no pattern (only GET /{$} and the brand files are mounted)",
+			t.Errorf("%s %s resolves to pattern %q, want no pattern (only GET /{$}, the brand files and the stylesheet are mounted)",
 				request.method, request.path, pattern)
 		}
 	}
