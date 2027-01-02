@@ -277,7 +277,7 @@ for ep in healthz readyz startupz api/status version health; do
 done
 expect 200 "$(curl -s -o /dev/null --max-time 5 -w '%{http_code}' "$BASE/")" "/ (views page)"
 expect 200 "$(curl -s -o /dev/null --max-time 5 -w '%{http_code}' "$BASE/app.css")" "/app.css (shell stylesheet)"
-expect text/css "$(curl -s -o /dev/null --max-time 5 -w '%{content_type}' "$BASE/app.css")" "/app.css type"
+expect 'text/css; charset=utf-8' "$(curl -s -o /dev/null --max-time 5 -w '%{content_type}' "$BASE/app.css")" "/app.css type"
 expect 404 "$(curl -s -o /dev/null --max-time 5 -w '%{http_code}' "$BASE/nope")" "/nope"
 
 # Pings land every WatchdogSec/2, so the fourth arrives two full intervals

@@ -82,6 +82,10 @@ if [ "${1:-}" = "--self-test" ]; then
 		"gh workflow run image-push.yml" \
 		"buildflow precommit install" \
 		"nix run .#logo" \
+		"GOFLAGS=-mod=mod go run github.com/larsartmann/templ-components/cmd/tc css check" \
+		"GOFLAGS=-mod=mod go run github.com/larsartmann/templ-components/cmd/tc doctor" \
+		"GOFLAGS=-mod=mod go run github.com/larsartmann/templ-components/cmd/tc css sync" \
+		"nix run .#css" \
 		"systemd-run"; do
 		classified INVENTORY "$cmd"
 	done
@@ -140,6 +144,10 @@ run_safe "python3 scripts/ci-nix-out-links.py"
 # Compares the committed brand files with scripts/logo.py's output (the
 # flake check logo-drift is the same comparison in the sandbox).
 run_safe "nix run .#logo -- --check"
+# The stylesheet inputs: the sync stamps and the scan wiring (the flake
+# check css-drift is the same compile comparison in the sandbox).
+run_safe "env GOFLAGS=-mod=mod go run github.com/larsartmann/templ-components/cmd/tc css check"
+run_safe "env GOFLAGS=-mod=mod go run github.com/larsartmann/templ-components/cmd/tc doctor"
 
 # --- MUTATING: proven present, deliberately not executed --------------------
 command -v dprint >/dev/null 2>&1 || bail "MUTATING binary missing: dprint (dprint fmt)"
@@ -147,6 +155,8 @@ command -v go >/dev/null 2>&1 || bail "MUTATING binary missing: go (go mod tidy,
 command -v buildflow >/dev/null 2>&1 || bail "MUTATING binary missing: buildflow (buildflow --fix)"
 classified MUTATING "buildflow precommit install"
 classified MUTATING "nix run .#logo" # rewrites the committed brand files
+classified MUTATING "nix run .#css" # rewrites the committed stylesheet
+classified MUTATING "GOFLAGS=-mod=mod go run github.com/larsartmann/templ-components/cmd/tc css sync" # rewrites the stamped library files in css/
 
 # --- NEEDS_RUNTIME: classified skips, each with its documented reason -------
 if command -v docker >/dev/null 2>&1 || command -v podman >/dev/null 2>&1; then

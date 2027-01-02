@@ -163,7 +163,7 @@ if [ "$EDGE_ONLY" -eq 0 ]; then
 	# The shell links /app.css: it must be the compiled stylesheet, never the
 	# HTML fallback a missing route lets through.
 	expect 200 "$(curl -s -o /dev/null -w '%{http_code}' "localhost:$PORT/app.css")" "GET /app.css"
-	expect text/css "$(curl -s -o /dev/null -w '%{content_type}' "localhost:$PORT/app.css")" "GET /app.css type"
+	expect 'text/css; charset=utf-8' "$(curl -s -o /dev/null -w '%{content_type}' "localhost:$PORT/app.css")" "GET /app.css type"
 	if curl -s "localhost:$PORT/app.css" | grep -q '\.min-h-48'; then
 		note "ok    GET /app.css serves the compiled stylesheet"
 	else
