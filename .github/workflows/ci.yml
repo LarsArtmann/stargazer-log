@@ -57,6 +57,14 @@ jobs:
           git diff --exit-code views/
           test -z "$(gofmt -l views/)"
 
+      # The stylesheet inputs are synced copies stamped with the pinned
+      # templ-components/appshell versions; stale copies render the shell
+      # unstyled and fail nowhere, so `tc css check` gates them in CI.
+      - name: Stylesheet inputs check
+        run: |
+          GOFLAGS=-mod=mod go run github.com/larsartmann/templ-components/cmd/tc css check
+          GOFLAGS=-mod=mod go run github.com/larsartmann/templ-components/cmd/tc doctor
+
   secrets:
     runs-on: ubuntu-latest
     steps:
