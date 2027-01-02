@@ -27,6 +27,8 @@ starred any of `APP_GITHUB_OWNER`'s public repositories, and when.
 | `internal/app/service.go`   | The composition root: Config (env-driven), `newStars`, `newService`, the `serviceOption` seam   |
 | `internal/api/routes.go`    | JSON surface: `GET /api/status`, `GET /api/stars` (ETag-cached), `POST /api/sweeps` (bind `{}`) |
 | `views/`                    | The appshell shell + the dashboard page (`dashboard.templ`, glue in `dashboard.go`)             |
+| `views/stylesheet.go`       | Embedded compiled Tailwind stylesheet served at `GET /app.css` (ETag + no-cache)                |
+| `css/`                      | Tailwind v4 entry (`app.css`) + the `tc css sync`-stamped library classes/CSS inputs            |
 | `cmd/stargazer-log/`        | The cmdguard entry: `serve` over `app.Serve`                                                    |
 
 ## Commands
@@ -35,6 +37,9 @@ starred any of `APP_GITHUB_OWNER`'s public repositories, and when.
 buildflow --build-mode dev      # the gate: build, race tests, golangci-lint, nix, treefmt, docs-gates
 go test ./... -race -count=1    # the suite alone
 go tool templ generate          # after editing views/*.templ — generated files are committed
+tailwindcss -i css/app.css -o views/static/app.css --minify   # after editing views/*.templ or bumping templ-components
+GOFLAGS=-mod=mod go run github.com/larsartmann/templ-components/cmd/tc css check  # synced inputs + scan wiring gate
+GOFLAGS=-mod=mod go run github.com/larsartmann/templ-components/cmd/tc css sync   # after bumping templ-components
 nix build .#stargazer-log       # flake-built binary (vendorHash.nix is maintained; never paste hashes)
 nix run .#logo                  # regenerate brand assets after changing app.Name; logo-drift gates drift
 scripts/probe.sh result/bin/stargazer-log      # endpoint matrix + drain phases on the flake-built binary
@@ -54,6 +59,10 @@ scripts/systemd-smoke.sh
 gh workflow run image-push.yml
 buildflow precommit install
 nix run .#logo
+GOFLAGS=-mod=mod go run github.com/larsartmann/templ-components/cmd/tc css check
+GOFLAGS=-mod=mod go run github.com/larsartmann/templ-components/cmd/tc doctor
+GOFLAGS=-mod=mod go run github.com/larsartmann/templ-components/cmd/tc css sync
+tailwindcss -i css/app.css -o views/static/app.css --minify
 systemd-run
 ```
 
@@ -79,6 +88,14 @@ systemd-run
   with the pin — buildflow's templ-generate step calls the global
   binary, so every templ edit it processes needs a `go tool templ
   generate` pass before commit.
+- **`views/static/app.css` is committed generator output, and `/app.css`
+  is served from it.** The shell's `<link rel="stylesheet" href="/app.css">`
+  is the layout default; without the route it falls through to HTML and the
+  browser refuses it as `text/html`. Rebuild the artifact after editing
+  `views/*.templ` or bumping templ-components; `nix build .#checks.<system>.css-drift`
+  fails when it is stale. After a templ-components bump, run `tc css sync`
+  so the stamped class corpora in `css/` move with the pin (`tc css check`
+  gates both).
 - **golangci-lint never runs in `--build-mode dev`** — the step is
   not-applicable there, so a locally green gate says nothing about lint.
   Findings surface only in CI, which pins the fleet binary's version

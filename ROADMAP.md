@@ -78,22 +78,20 @@ harvested and never renumbered — the status reports cite them by number.
 36. End-to-end test driving the real binary against the fake GitHub.
 37. `--all-systems` flake check or a documented linux-only posture.
 38. Multi-arch (aarch64) image build.
-39. Revisit the stylesheet posture: repo-local css entry to satisfy
-    tc-css-check natively instead of the documented skip.
-40. Fleet-conventional dependency update ritual (flake update cadence).
-41. ADRs for this app's own decisions: census TTL, refresh budget,
+39. Fleet-conventional dependency update ritual (flake update cadence).
+40. ADRs for this app's own decisions: census TTL, refresh budget,
     newest-100 cap.
-42. Re-run the stack-selection review at the first dependency bump.
-43. Write the adopter ritual: how to pull template updates forward
+41. Re-run the stack-selection review at the first dependency bump.
+42. Write the adopter ritual: how to pull template updates forward
     (merge-by-reference policy).
-44. Restore or replace the deleted rename-smoke script with a documented
+43. Restore or replace the deleted rename-smoke script with a documented
     manual ritual for future renames.
-45. Star-count badge service for the GitHub profile README.
-46. Public demo deployment (token-less mode polish first).
-47. Token-less UX: retry-aware sweep when the hourly budget resets.
-48. Prometheus `/metrics` decision (closed-set breach like persistence).
-49. Backup/restore story for accumulated history (with item 16).
-50. A census-digest style cross-repo star digest page.
+44. Star-count badge service for the GitHub profile README.
+45. Public demo deployment (token-less mode polish first).
+46. Token-less UX: retry-aware sweep when the hourly budget resets.
+47. Prometheus `/metrics` decision (closed-set breach like persistence).
+48. Backup/restore story for accumulated history (with item 16).
+49. A census-digest style cross-repo star digest page.
 
 ## Backlog addendum (harvested from the 2026-12-30 15:45 status report)
 

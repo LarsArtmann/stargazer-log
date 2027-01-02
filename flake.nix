@@ -215,10 +215,34 @@
                       --name-source ${./internal/app/service.go}
                     touch $out
                   '';
+
+              # The compiled stylesheet is committed so `go build` needs no Tailwind.
+              # This check rebuilds it from css/app.css in the sandbox and fails on
+              # any byte that differs: a class edit or a templ-components bump
+              # whose artifact was not rebuilt.
+              cssDrift =
+                pkgs.runCommand "css-drift"
+                  {
+                    nativeBuildInputs = [ pkgs.tailwindcss_4 ];
+                    committed = ./views/static/app.css;
+                  }
+                  ''
+                    export HOME=$TMPDIR
+                    cp -r ${./css} css
+                    cp -r ${./views} views
+                    cp "$committed" committed.css
+                    tailwindcss -i css/app.css -o built.css --minify
+                    cmp -s built.css committed.css || {
+                      echo "css drift: views/static/app.css is stale; rebuild with: tailwindcss -i css/app.css -o views/static/app.css --minify"
+                      exit 1
+                    }
+                    touch $out
+                  '';
             in
             lib.mkMerge [
               { docs-command-smoke = docsCommandSmoke; }
               { logo-drift = logoDrift; }
+              { css-drift = cssDrift; }
               { audit-series = auditSeries; }
               { ci-nix-out-links = ciNixOutLinks; }
               (lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {

@@ -6,6 +6,14 @@ All notable changes to this project are documented in this file.
 
 ### Added
 
+- The shell's stylesheet is served: `GET /app.css` answers the compiled
+  Tailwind v4 artifact (embedded, ETag + `no-cache`) instead of falling
+  through to the HTML 404 body that the browser refused as `text/html`.
+  The synced entry and `tc css sync` library inputs live in `css/`, the
+  artifact in `views/static/app.css`; templ-components moved v1.28.0 →
+  v1.30.1 so the sync carries appshell's class inventory. Gated by
+  `tc css check`, `tc doctor`, the flake's `css-drift` check, and the
+  endpoint probes.
 - A system service on evo-x2 (SystemNix, `modules/nixos/services/stargazer-log.nix`):
   `stargazer-log serve` on loopback behind the host's reverse proxy at
   `stargazer-log.home.lan`, `Type=notify` with `WatchdogSec=30s`, a dynamic

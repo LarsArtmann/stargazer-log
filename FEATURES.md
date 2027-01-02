@@ -3,7 +3,7 @@
 **Created:** 2026-12-29 · basis: code read + live end-to-end run (real
 GitHub data: 106 public repositories, 129 star events swept and rendered)
 
-**Row count:** 15 rows — 13 FULLY_FUNCTIONAL, 1 PARTIALLY_FUNCTIONAL, 0 BROKEN, 0 DISABLED, 1 PLANNED.
+**Row count:** 16 rows — 14 FULLY_FUNCTIONAL, 1 PARTIALLY_FUNCTIONAL, 0 BROKEN, 0 DISABLED, 1 PLANNED.
 
 ## Status legend
 
@@ -29,6 +29,7 @@ GitHub data: 106 public repositories, 129 star events swept and rendered)
 | Feature            | Status           | Evidence                                                                                |
 | ------------------ | ---------------- | --------------------------------------------------------------------------------------- |
 | Dashboard page     | FULLY_FUNCTIONAL | `views/dashboard.templ`; live render verified (tiles, newest-100 feed, per-repo rollup) |
+| Compiled stylesheet | FULLY_FUNCTIONAL | `GET /app.css` from `views/stylesheet.go`; `TestMount_ServesTheCompiledStylesheet`; flake `css-drift` + `tc css check` |
 | Token hint         | FULLY_FUNCTIONAL | `TestMount_UnauthenticatedCensusWarns`; the warning names what `GITHUB_TOKEN` fixes     |
 | Sweep-failure UX   | FULLY_FUNCTIONAL | `TestMount_FailedSweepRendersTheFix`; last good census rendered beside the warning      |
 | Refresh affordance | FULLY_FUNCTIONAL | `?refresh=1`; `TestMount_RefreshParamSweepsAgain`; live run re-swept on demand          |
