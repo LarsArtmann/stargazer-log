@@ -154,8 +154,8 @@ command -v dprint >/dev/null 2>&1 || bail "MUTATING binary missing: dprint (dpri
 command -v go >/dev/null 2>&1 || bail "MUTATING binary missing: go (go mod tidy, go tool templ generate)"
 command -v buildflow >/dev/null 2>&1 || bail "MUTATING binary missing: buildflow (buildflow --fix)"
 classified MUTATING "buildflow precommit install"
-classified MUTATING "nix run .#logo" # rewrites the committed brand files
-classified MUTATING "nix run .#css" # rewrites the committed stylesheet
+classified MUTATING "nix run .#logo"                                                                  # rewrites the committed brand files
+classified MUTATING "nix run .#css"                                                                   # rewrites the committed stylesheet
 classified MUTATING "GOFLAGS=-mod=mod go run github.com/larsartmann/templ-components/cmd/tc css sync" # rewrites the stamped library files in css/
 
 # --- NEEDS_RUNTIME: classified skips, each with its documented reason -------
