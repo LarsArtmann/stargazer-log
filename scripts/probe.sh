@@ -160,6 +160,15 @@ if [ "$EDGE_ONLY" -eq 0 ]; then
 		expect 200 "$(curl -s -o /dev/null -w '%{http_code}' "localhost:$PORT/$ep")" "GET /$ep"
 	done
 	expect image/svg+xml "$(curl -s -o /dev/null -w '%{content_type}' "localhost:$PORT/favicon.svg")" "GET /favicon.svg type"
+	# The shell links /app.css: it must be the compiled stylesheet, never the
+	# HTML fallback a missing route lets through.
+	expect 200 "$(curl -s -o /dev/null -w '%{http_code}' "localhost:$PORT/app.css")" "GET /app.css"
+	expect text/css "$(curl -s -o /dev/null -w '%{content_type}' "localhost:$PORT/app.css")" "GET /app.css type"
+	if curl -s "localhost:$PORT/app.css" | grep -q '\.min-h-48'; then
+		note "ok    GET /app.css serves the compiled stylesheet"
+	else
+		bail "GET /app.css does not serve the compiled stylesheet (missing appshell's .min-h-48)"
+	fi
 	# The preset mounts the probe without a method guard (no WithAllowedMethods
 	# passthrough yet - upstream gap, filed with the T-24.x preset options), so
 	# a stray POST is answered 200 today. The assertion pins the CURRENT

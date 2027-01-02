@@ -164,6 +164,8 @@ expect 404 "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/nope")" "/nope"
 for ep in favicon.svg mark.svg apple-touch-icon.png manifest.webmanifest; do
 	expect 200 "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/$ep")" "/$ep (brand file)"
 done
+expect 200 "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/app.css")" "/app.css (shell stylesheet)"
+expect text/css "$(curl -s -o /dev/null -w '%{content_type}' "$BASE/app.css")" "/app.css type"
 
 VERSION="$(curl -s "$BASE/version" | jq -r '.version')"
 expect "$EXPECT" "$VERSION" "/version stamp (rev-identical image)"
